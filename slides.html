@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>期末救星 Focus Studio — 發表簡報</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --card: #ffffff;
+      --ink: #1c222b;
+      --muted: #5c6573;
+      --accent: #d94e34;
+      --accent-soft: #fdece8;
+      --border: #e2dfd7;
+      --dark-panel: #151c26;
+    }
+
+    html {
+      box-sizing: border-box;
+    }
+
+    body, h1, h2, h3, p, ul, ol {
+      margin: 0;
+      padding: 0;
+      box-sizing: inherit;
+    }
+
+    div, section, header, article {
+      box-sizing: inherit;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: #202733;
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 4.5rem 1.5rem 3rem;
+    }
+
+    .toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 1.5rem;
+      background-color: rgba(21, 28, 38, 0.94);
+      color: #f4f6f9;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .toolbar-info {
+      font-size: 0.9rem;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .t-btn {
+      padding: 0.45rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .t-btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .slide {
+      width: min(1120px, 100%);
+      aspect-ratio: 16 / 9;
+      background-color: var(--bg);
+      border-radius: 18px;
+      padding: 3.2rem 3.8rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide-cover {
+      background: linear-gradient(135deg, #161d27 0%, #242f3f 65%, #3c2320 100%);
+      color: #f7f8fa;
+    }
+
+    .slide-cover .kicker {
+      background-color: rgba(255, 118, 89, 0.2);
+      color: #ff9c87;
+    }
+
+    .kicker {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .slide h1 {
+      font-size: 3rem;
+      line-height: 1.18;
+      margin-bottom: 1rem;
+    }
+
+    .slide h2 {
+      font-size: 2.05rem;
+      line-height: 1.25;
+      margin-bottom: 1.25rem;
+      color: var(--ink);
+    }
+
+    .cover-sub {
+      font-size: 1.35rem;
+      color: #cbd5e1;
+      max-width: 720px;
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      font-size: 1rem;
+      color: #94a3b8;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: 1.2rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      flex: 1;
+      align-content: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.4rem;
+      flex: 1;
+      align-content: center;
+    }
+
+    .box {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+    }
+
+    .box-accent {
+      background-color: var(--accent-soft);
+      border-color: rgba(217, 78, 52, 0.25);
+    }
+
+    .box h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.55rem;
+      color: var(--ink);
+    }
+
+    .box p,
+    .box li {
+      font-size: 1.02rem;
+      color: var(--muted);
+    }
+
+    .box ul,
+    .box ol {
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .big-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .demo-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      flex: 1;
+      align-content: center;
+    }
+
+    .step-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .step-num {
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 50%;
+      background-color: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    .slide-cover .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.14);
+      color: #94a3b8;
+    }
+
+    @page {
+      size: 1120px 630px;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .deck {
+        gap: 0;
+      }
+
+      .slide {
+        width: 1120px;
+        height: 630px;
+        border-radius: 0;
+        box-shadow: none;
+        break-after: page;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-info">
+      <strong>簡報預覽模式（共 6 頁）</strong> — 點右側「匯出成 PDF」並在印表機選擇「另存為 PDF」、勾選「背景圖形」即可直接上傳繳交！
+    </div>
+    <div class="toolbar-actions">
+      <a class="t-btn" href="index.html">← 回到專題網站</a>
+      <button type="button" class="t-btn t-btn-primary" onclick="window.print()">🖨️ 匯出成 PDF 簡報</button>
+    </div>
+  </header>
+
+  <main class="deck">
+    <!-- Slide 1 -->
+    <section class="slide slide-cover">
+      <div>
+        <span class="kicker">期末專題發表 · 網頁互動實作</span>
+        <h1>🍅 期末救星 Focus Studio<br>大學生專注工作站</h1>
+        <p class="cover-sub">結合「番茄鐘計時器 × 讀書待辦看板 × Web Audio 即時合成白噪音」，打造打開瀏覽器就能專注的無干擾讀書空間。</p>
+      </div>
+      <div class="cover-meta">
+        <span>發表人：［請填寫你的姓名 / 學號］</span>
+        <span>課程：通識期末專題</span>
+        <span>部署平台：GitHub Pages（純靜態網頁）</span>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <div>
+        <span class="kicker">01 / 開發動機與生活痛點</span>
+        <h2>為什麼期末越忙，我們越容易滑手機？</h2>
+      </div>
+      <div class="grid-3">
+        <article class="box">
+          <div class="big-num">痛點 1</div>
+          <h3>工具分散造成分心</h3>
+          <p>計時要用手機、待辦要開筆記軟體、白噪音要開 YouTube——每次切換視窗就順便滑了 20 分鐘社群軟體。</p>
+        </article>
+        <article class="box">
+          <div class="big-num">痛點 2</div>
+          <h3>付費與廣告干擾</h3>
+          <p>市面上專注 App 常見廣告插播、需註冊登入或付費解鎖環境音，在圖書館用筆電開網頁反而不方便。</p>
+        </article>
+        <article class="box box-accent">
+          <div class="big-num">目標</div>
+          <h3>單一視窗 × 即開即用</h3>
+          <p>免安裝、免登入、無廣告，在同一個網頁完成「決定做什麼 → 設定時間 → 播放環境音」完整流程。</p>
+        </article>
+      </div>
+      <footer class="slide-footer">
+        <span>期末救星 Focus Studio</span>
+        <span>2 / 6</span>
+      </footer>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <div>
+        <span class="kicker">02 / 核心功能設計</span>
+        <h2>三大模組整合：專注、整理、沉浸一次完成</h2>
+      </div>
+      <div class="grid-3">
+        <article class="box">
+          <h3>⏱️ 環形視覺番茄鐘</h3>
+          <ul>
+            <li>支援 25 分鐘專注、5 分鐘短休、15 分鐘長休</li>
+            <li>SVG 環形進度條與分頁標題即時倒數</li>
+            <li>專為課堂展示設計 <strong>5 秒 Demo 模式</strong>，可現場即時驗證完成動畫與提示音</li>
+          </ul>
+        </article>
+        <article class="box">
+          <h3>🎧 零音檔合成白噪音</h3>
+          <ul>
+            <li>不下載任何 MP3，直接使用瀏覽器生成音訊</li>
+            <li>提供「窗外雨聲」、「柔和粉紅噪」、「深夜書房暖音」</li>
+            <li>支援即時音量滑桿與完成三和弦提示音</li>
+          </ul>
+        </article>
+        <article class="box">
+          <h3>📋 拖曳式讀書看板</h3>
+          <ul>
+            <li>三欄狀態管理：待辦事項 → 進行中 → 已完成</li>
+            <li>支援滑鼠拖曳卡片，也提供單鍵移動按鈕</li>
+            <li>可將任一任務設為「目前專注目標」，並保存於本機</li>
+          </ul>
+        </article>
+      </div>
+      <footer class="slide-footer">
+        <span>期末救星 Focus Studio</span>
+        <span>3 / 6</span>
+      </footer>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <div>
+        <span class="kicker">03 / 技術架構與亮點</span>
+        <h2>零套件依賴的現代純前端架構</h2>
+      </div>
+      <div class="grid-2">
+        <article class="box">
+          <h3>前端標準技術棧</h3>
+          <ul>
+            <li><strong>HTML5 語意結構 + SVG</strong>：精準繪製計時器環形進度與無障礙標籤</li>
+            <li><strong>現代 CSS 主題系統</strong>：使用 <code>color-scheme</code>、<code>light-dark()</code> 與系統偏好自動適配深淺色模式，零閃爍切換</li>
+            <li><strong>HTML5 Drag &amp; Drop + localStorage</strong>：重新整理後任務與已完成番茄數依然保留</li>
+          </ul>
+        </article>
+        <article class="box">
+          <h3>核心技術亮點：Web Audio API</h3>
+          <ul>
+            <li>在記憶體即時產生 4 秒循環聲學緩衝（白噪音 / Paul Kellet 粉紅噪音 / 布朗噪音）</li>
+            <li>串接 <code>BiquadFilterNode</code> 濾波器模擬真實雨聲與溫暖低頻環境音</li>
+            <li>純前端部署於 <strong>GitHub Pages</strong>，無伺服器休眠問題、全球隨時可開啟</li>
+          </ul>
+        </article>
+      </div>
+      <footer class="slide-footer">
+        <span>期末救星 Focus Studio</span>
+        <span>4 / 6</span>
+      </footer>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <div>
+        <span class="kicker">04 / 現場實機 Demo 步驟</span>
+        <h2>接下來直接切換到線上網頁實際操作</h2>
+      </div>
+      <div class="demo-steps">
+        <article class="step-card">
+          <div class="step-num">1</div>
+          <h3>開啟環境白噪音</h3>
+          <p>點擊「窗外雨聲」並調整音量滑桿，現場聽見瀏覽器即時合成的音效。</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">2</div>
+          <h3>啟動 5 秒 Demo 計時</h3>
+          <p>切換到「⚡ 5秒 Demo」按下開始，5 秒後自動觸發完成動畫、音效與番茄數 +1。</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">3</div>
+          <h3>操作讀書任務看板</h3>
+          <p>將「通識期末專題發表 &amp; Demo」從進行中拖曳到已完成，並現場新增一筆任務。</p>
+        </article>
+        <article class="step-card">
+          <div class="step-num">4</div>
+          <h3>切換深淺色與重新整理</h3>
+          <p>切換夜間模式並按 F5 重新整理，驗證主題與任務資料完整保留。</p>
+        </article>
+      </div>
+      <footer class="slide-footer">
+        <span>期末救星 Focus Studio</span>
+        <span>5 / 6</span>
+      </footer>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide">
+      <div>
+        <span class="kicker">05 / 心得總結與未來展望</span>
+        <h2>從日常痛點出發，打造真正用得上的作品</h2>
+      </div>
+      <div class="grid-2">
+        <article class="box">
+          <h3>專題製作心得</h3>
+          <ul>
+            <li>體會到「把複雜問題變簡單」比堆砌過多功能更重要</li>
+            <li>學會利用瀏覽器內建 API（Web Audio、Drag &amp; Drop、Storage）做出零依賴的完整產品</li>
+            <li>透過 GitHub 與 GitHub Pages 體驗從本機開發到全球公開部署的完整流程</li>
+          </ul>
+        </article>
+        <article class="box box-accent">
+          <h3>未來可擴充方向</h3>
+          <ul>
+            <li>加入每週專注時數長條圖與科目時間佔比分析</li>
+            <li>支援混音功能（例如同時開啟雨聲 + 咖啡廳底噪）</li>
+            <li>支援匯出讀書進度報告與鍵盤快捷鍵操作</li>
+          </ul>
+        </article>
+      </div>
+      <footer class="slide-footer">
+        <span>感謝聆聽，歡迎提問與指教！</span>
+        <span>6 / 6</span>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>期末救星 Focus Studio｜大學生專注工作站</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("focus-studio-color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content = savedTheme ?? "light dark";
+    } catch {
+      // Ignore storage access errors in restricted browsing modes
+    }
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">🍅</span>
+      <div>
+        <h1>期末救星 Focus Studio</h1>
+        <p class="subtitle">番茄鐘 × 讀書待辦看板 × Web Audio 合成白噪音</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="stat-pill" title="本次完成番茄數">
+        <span>已完成番茄</span>
+        <strong id="pomodoro-count">0</strong>
+      </div>
+      <button type="button" id="reset-demo-btn" class="btn btn-ghost" title="恢復成適合上台示範的預設任務">
+        ↺ 載入範例資料
+      </button>
+      <button type="button" id="theme-toggle-btn" class="btn btn-ghost theme-toggle" aria-label="切換深色或淺色主題">
+        <span class="icon-sun" aria-hidden="true">☀️ 淺色</span>
+        <span class="icon-moon" aria-hidden="true">🌙 深色</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 左側：番茄鐘與白噪音控制台 -->
+    <section class="panel control-panel" aria-label="專注計時與環境音效">
+      <article class="card timer-card">
+        <div class="card-header">
+          <h2>專注計時器</h2>
+          <span id="timer-status-badge" class="status-badge">準備就緒</span>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="計時模式">
+          <button type="button" class="mode-btn is-active" data-mode="focus" data-seconds="1500" role="tab" aria-selected="true">
+            專注 25m
+          </button>
+          <button type="button" class="mode-btn" data-mode="short" data-seconds="300" role="tab" aria-selected="false">
+            短休 5m
+          </button>
+          <button type="button" class="mode-btn" data-mode="long" data-seconds="900" role="tab" aria-selected="false">
+            長休 15m
+          </button>
+          <button type="button" class="mode-btn mode-demo" data-mode="demo" data-seconds="5" role="tab" aria-selected="false" title="上台展示專用：5秒倒數觸發完成動畫與提示音">
+            ⚡ 5秒 Demo
+          </button>
+        </div>
+
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="ring-track" cx="110" cy="110" r="96"></circle>
+            <circle id="ring-progress" class="ring-progress" cx="110" cy="110" r="96"></circle>
+          </svg>
+          <div class="timer-center">
+            <div id="timer-display" class="timer-display" aria-live="polite">25:00</div>
+            <p id="active-task-label" class="active-task-label">目前專注：通識期末專題發表 &amp; Demo</p>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button type="button" id="start-pause-btn" class="btn btn-primary">▶ 開始專注</button>
+          <button type="button" id="reset-timer-btn" class="btn btn-secondary">重置</button>
+        </div>
+
+        <div id="timer-toast" class="timer-toast" role="status" aria-live="polite" hidden>
+          🎉 太棒了！完成一段專注時間，記得起身喝口水。
+        </div>
+      </article>
+
+      <article class="card sound-card">
+        <div class="card-header">
+          <h2>環境白噪音</h2>
+          <span class="tech-tag">Web Audio API 即時合成</span>
+        </div>
+        <p class="card-desc">不需下載音檔，點擊立即由瀏覽器合成環境音幫助進入心流。</p>
+
+        <div class="sound-grid" role="group" aria-label="環境音類型">
+          <button type="button" class="sound-btn" data-sound="rain" aria-pressed="false">
+            <span class="sound-emoji" aria-hidden="true">🌧️</span>
+            <span>窗外雨聲</span>
+          </button>
+          <button type="button" class="sound-btn" data-sound="cafe" aria-pressed="false">
+            <span class="sound-emoji" aria-hidden="true">☕</span>
+            <span>柔和粉紅噪</span>
+          </button>
+          <button type="button" class="sound-btn" data-sound="night" aria-pressed="false">
+            <span class="sound-emoji" aria-hidden="true">🌌</span>
+            <span>深夜書房暖音</span>
+          </button>
+        </div>
+
+        <div class="volume-row">
+          <label for="volume-slider">音量</label>
+          <input type="range" id="volume-slider" min="0" max="100" value="45">
+          <span id="volume-value" class="volume-value">45%</span>
+        </div>
+
+        <div class="sound-footer">
+          <button type="button" id="sound-stop-btn" class="btn btn-ghost btn-sm" disabled>⏹ 停止播放</button>
+          <button type="button" id="test-chime-btn" class="btn btn-ghost btn-sm">🔔 試聽完成提示音</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 右側：讀書待辦看板 -->
+    <section class="panel board-panel" aria-label="期末讀書待辦看板">
+      <div class="board-header">
+        <div>
+          <h2>期末任務看板</h2>
+          <p class="card-desc">可拖曳卡片切換狀態，或點擊箭頭按鈕快速移動；資料自動儲存於本機。</p>
+        </div>
+
+        <form id="add-task-form" class="add-task-form">
+          <label class="visually-hidden" for="new-task-input">新增任務名稱</label>
+          <input
+            type="text"
+            id="new-task-input"
+            placeholder="輸入新任務（例如：複習微積分 Ch.7）"
+            maxlength="60"
+            required
+          >
+          <label class="visually-hidden" for="new-task-tag">任務分類</label>
+          <select id="new-task-tag">
+            <option value="通識">通識</option>
+            <option value="期考">期考</option>
+            <option value="報告">報告</option>
+            <option value="生活">生活</option>
+          </select>
+          <button type="submit" class="btn btn-primary">+ 新增</button>
+        </form>
+      </div>
+
+      <div class="kanban-grid">
+        <div class="kanban-col" data-status="todo">
+          <div class="col-header">
+            <h3>📌 待辦事項</h3>
+            <span class="col-count" id="count-todo">0</span>
+          </div>
+          <ul class="task-list" id="list-todo" data-status="todo"></ul>
+        </div>
+
+        <div class="kanban-col" data-status="doing">
+          <div class="col-header">
+            <h3>🔥 進行中</h3>
+            <span class="col-count" id="count-doing">0</span>
+          </div>
+          <ul class="task-list" id="list-doing" data-status="doing"></ul>
+        </div>
+
+        <div class="kanban-col" data-status="done">
+          <div class="col-header">
+            <h3>✅ 已完成</h3>
+            <span class="col-count" id="count-done">0</span>
+          </div>
+          <ul class="task-list" id="list-done" data-status="done"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>期末專題展示作品 · 純前端靜態網頁（HTML / CSS / Vanilla JS / Web Audio API）</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
