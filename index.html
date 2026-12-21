@@ -40,6 +40,30 @@
     </div>
   </header>
 
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <section class="focus-hud" aria-label="專注能量與稱號進度">
+    <div class="hud-rank">
+      <span id="rank-badge" class="rank-badge">🐢 拖延症患者</span>
+      <span id="rank-next-hint" class="rank-next-hint">距離「☕ 咖啡因戰士」還差 50 XP</span>
+    </div>
+
+    <div class="hud-meter">
+      <div class="hud-meter-top">
+        <label for="xp-progress">期末專注能量</label>
+        <span class="xp-counter"><strong id="xp-value">50</strong> / <span id="xp-next">100</span> XP</span>
+      </div>
+      <progress id="xp-progress" max="100" value="50">50%</progress>
+      <p id="rank-feedback" class="rank-feedback" role="status" aria-live="polite">
+        完成任務或番茄鐘即可累積能量，解鎖稱號並觸發煙火慶祝！
+      </p>
+    </div>
+
+    <button type="button" id="celebrate-test-btn" class="btn btn-secondary btn-sm" title="立即測試彩帶煙火與音效">
+      🎉 試放煙火
+    </button>
+  </section>
+
   <main class="workspace">
     <!-- 左側：番茄鐘與白噪音控制台 -->
     <section class="panel control-panel" aria-label="專注計時與環境音效">

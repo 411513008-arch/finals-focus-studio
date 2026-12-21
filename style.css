@@ -714,6 +714,149 @@ body {
   color: var(--text-muted);
 }
 
+/* Confetti & Focus HUD */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.focus-hud {
+  width: 100%;
+  max-width: 1380px;
+  margin-inline: auto;
+  margin-top: 1rem;
+  padding-inline: 1.25rem;
+  display: grid;
+  grid-template-columns: auto minmax(220px, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.focus-hud > * {
+  box-sizing: inherit;
+}
+
+.focus-hud {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 0.9rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  width: calc(100% - 2.5rem);
+}
+
+.hud-rank {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  padding: 0.32rem 0.85rem;
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.rank-badge.is-level-up {
+  background-color: color-mix(in srgb, var(--success) 18%, transparent);
+  color: var(--success);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rank-badge.is-level-up {
+    animation: rank-pop 550ms cubic-bezier(0.2, 1.35, 0.4, 1);
+  }
+}
+
+@keyframes rank-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.rank-next-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.hud-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.hud-meter-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.xp-counter {
+  font-variant-numeric: tabular-nums;
+  color: var(--success);
+}
+
+.hud-meter progress {
+  width: 100%;
+  height: 11px;
+  border-radius: 999px;
+  accent-color: var(--success);
+}
+
+@supports not (accent-color: auto) {
+  .hud-meter progress {
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+    background-color: var(--bg-subtle);
+  }
+
+  .hud-meter progress::-webkit-progress-bar {
+    background-color: var(--bg-subtle);
+    border-radius: 999px;
+  }
+
+  .hud-meter progress::-webkit-progress-value {
+    background-color: var(--success);
+    border-radius: 999px;
+  }
+
+  .hud-meter progress::-moz-progress-bar {
+    background-color: var(--success);
+    border-radius: 999px;
+  }
+}
+
+.rank-feedback {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.rank-feedback.is-celebrating {
+  color: var(--success);
+  font-weight: 700;
+}
+
 .footer {
   padding: 0.85rem 1.5rem;
   text-align: center;
@@ -733,6 +876,11 @@ body {
 }
 
 @media (max-width: 720px) {
+  .focus-hud {
+    grid-template-columns: 1fr;
+    width: calc(100% - 2rem);
+  }
+
   .kanban-grid {
     grid-template-columns: 1fr;
   }

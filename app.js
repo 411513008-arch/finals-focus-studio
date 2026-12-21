@@ -3,14 +3,24 @@
     tasks: "focus-studio-tasks-v1",
     pomodoros: "focus-studio-pomodoros-v1",
     activeTaskId: "focus-studio-active-task-v1",
+    xp: "focus-studio-xp-v1",
     theme: "focus-studio-color-scheme",
   };
 
+  const DEFAULT_XP = 50;
+
+  const RANKS = [
+    { minXp: 0, title: "🐢 拖延症患者" },
+    { minXp: 100, title: "☕ 咖啡因戰士" },
+    { minXp: 250, title: "🧙‍♂️ 熬夜魔術師" },
+    { minXp: 450, title: "🏆 期末倖存者" },
+  ];
+
   const DEFAULT_TASKS = [
-    { id: "task-1", title: "通識期末專題發表 & Demo", tag: "通識", status: "doing" },
-    { id: "task-2", title: "整理期末考重點筆記 (Ch.5 - Ch.9)", tag: "期考", status: "todo" },
-    { id: "task-3", title: "修改簡報並匯出 PDF 繳交", tag: "報告", status: "todo" },
-    { id: "task-4", title: "確認 GitHub Pages 公開網址可開啟", tag: "部署", status: "done" },
+    { id: "task-1", title: "通識期末專題發表 & Demo", tag: "通識", status: "doing", rewarded: false },
+    { id: "task-2", title: "整理期末考重點筆記 (Ch.5 - Ch.9)", tag: "期考", status: "todo", rewarded: false },
+    { id: "task-3", title: "修改簡報並匯出 PDF 繳交", tag: "報告", status: "todo", rewarded: false },
+    { id: "task-4", title: "確認 GitHub Pages 公開網址可開啟", tag: "部署", status: "done", rewarded: true },
   ];
 
   // ---------- Safe Storage Helper ----------
@@ -72,6 +82,182 @@
       applyThemeFromStorage();
     }
   });
+
+  // ---------- Focus XP, Rank Evolution & Confetti Fireworks ----------
+  const rankBadgeEl = document.getElementById("rank-badge");
+  const rankNextHintEl = document.getElementById("rank-next-hint");
+  const xpValueEl = document.getElementById("xp-value");
+  const xpNextEl = document.getElementById("xp-next");
+  const xpProgressEl = document.getElementById("xp-progress");
+  const rankFeedbackEl = document.getElementById("rank-feedback");
+  const celebrateTestBtn = document.getElementById("celebrate-test-btn");
+  const confettiCanvas = document.getElementById("confetti-canvas");
+  const confettiCtx = confettiCanvas.getContext("2d");
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  let focusXp = readStorage(STORAGE_KEYS.xp, DEFAULT_XP);
+  if (typeof focusXp !== "number" || Number.isNaN(focusXp)) {
+    focusXp = DEFAULT_XP;
+  }
+
+  let confettiParticles = [];
+  let confettiRafId = null;
+
+  function getRankInfo(xp) {
+    let currentIdx = 0;
+    for (let i = 0; i < RANKS.length; i++) {
+      if (xp >= RANKS[i].minXp) currentIdx = i;
+    }
+    const current = RANKS[currentIdx];
+    const next = RANKS[currentIdx + 1] ?? null;
+    return { current, next, currentIdx };
+  }
+
+  function renderXpHud(message = null, isLevelUp = false) {
+    const { current, next } = getRankInfo(focusXp);
+    rankBadgeEl.textContent = current.title;
+    xpValueEl.textContent = String(focusXp);
+
+    if (next) {
+      const span = next.minXp - current.minXp;
+      const gained = focusXp - current.minXp;
+      xpNextEl.textContent = String(next.minXp);
+      xpProgressEl.max = span;
+      xpProgressEl.value = gained;
+      rankNextHintEl.textContent = `距離「${next.title}」還差 ${next.minXp - focusXp} XP`;
+    } else {
+      const maxMin = current.minXp;
+      xpNextEl.textContent = String(maxMin);
+      xpProgressEl.max = maxMin;
+      xpProgressEl.value = maxMin;
+      rankNextHintEl.textContent = "已達成最高稱號！期末戰神就是你";
+    }
+
+    rankBadgeEl.classList.remove("is-level-up");
+    if (isLevelUp) {
+      void rankBadgeEl.offsetWidth;
+      rankBadgeEl.classList.add("is-level-up");
+    }
+
+    if (message) {
+      rankFeedbackEl.textContent = message;
+      rankFeedbackEl.classList.add("is-celebrating");
+    } else {
+      rankFeedbackEl.textContent = "完成任務或番茄鐘即可累積能量，解鎖稱號並觸發煙火慶祝！";
+      rankFeedbackEl.classList.remove("is-celebrating");
+    }
+  }
+
+  function resizeConfettiCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    confettiCanvas.width = Math.floor(window.innerWidth * dpr);
+    confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+    confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function launchConfettiFireworks(boost = false) {
+    if (reducedMotionQuery.matches) return;
+
+    resizeConfettiCanvas();
+    const colors = ["#d94e34", "#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#8b5cf6"];
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const origins = boost
+      ? [
+          { x: w * 0.22, y: h * 0.62, count: 48 },
+          { x: w * 0.5, y: h * 0.48, count: 72 },
+          { x: w * 0.78, y: h * 0.62, count: 48 },
+        ]
+      : [
+          { x: w * 0.3, y: h * 0.58, count: 42 },
+          { x: w * 0.7, y: h * 0.58, count: 42 },
+        ];
+
+    origins.forEach((origin) => {
+      for (let i = 0; i < origin.count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+        const speed = 6 + Math.random() * 10;
+        confettiParticles.push({
+          x: origin.x,
+          y: origin.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.28,
+          alpha: 1,
+          shape: Math.random() > 0.35 ? "rect" : "circle",
+        });
+      }
+    });
+
+    if (!confettiRafId) {
+      confettiRafId = requestAnimationFrame(stepConfetti);
+    }
+  }
+
+  function stepConfetti() {
+    confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    confettiParticles = confettiParticles.filter((p) => {
+      p.vy += 0.26;
+      p.vx *= 0.99;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.vr;
+      if (p.y > window.innerHeight * 0.78) {
+        p.alpha -= 0.03;
+      }
+      if (p.alpha <= 0 || p.y > window.innerHeight + 30) {
+        return false;
+      }
+
+      confettiCtx.save();
+      confettiCtx.globalAlpha = Math.max(0, p.alpha);
+      confettiCtx.translate(p.x, p.y);
+      confettiCtx.rotate(p.rotation);
+      confettiCtx.fillStyle = p.color;
+      if (p.shape === "rect") {
+        confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+      } else {
+        confettiCtx.beginPath();
+        confettiCtx.arc(0, 0, p.size * 0.4, 0, Math.PI * 2);
+        confettiCtx.fill();
+      }
+      confettiCtx.restore();
+      return true;
+    });
+
+    if (confettiParticles.length > 0) {
+      confettiRafId = requestAnimationFrame(stepConfetti);
+    } else {
+      confettiRafId = null;
+      confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  window.addEventListener("resize", () => {
+    if (confettiParticles.length > 0) resizeConfettiCanvas();
+  });
+
+  function awardFocusXp(amount, reasonText) {
+    const beforeRank = getRankInfo(focusXp).currentIdx;
+    focusXp += amount;
+    writeStorage(STORAGE_KEYS.xp, focusXp);
+    const afterInfo = getRankInfo(focusXp);
+    const rankedUp = afterInfo.currentIdx > beforeRank;
+
+    const msg = rankedUp
+      ? `🎉 稱號進化為「${afterInfo.current.title}」！(${reasonText} +${amount} XP)`
+      : `✨ ${reasonText} +${amount} XP！繼續保持節奏！`;
+
+    renderXpHud(msg, rankedUp);
+    launchConfettiFireworks(rankedUp);
+    return rankedUp;
+  }
+
+  renderXpHud();
 
   // ---------- Pomodoro Timer ----------
   const ringProgress = document.getElementById("ring-progress");
@@ -157,13 +343,17 @@
     startPauseBtn.textContent = "▶ 再來一次";
     setStatus("done", "專注完成！");
 
+    let rankedUp = false;
     if (currentMode === "focus" || currentMode === "demo") {
       completedPomodoros += 1;
       pomodoroCountEl.textContent = String(completedPomodoros);
       writeStorage(STORAGE_KEYS.pomodoros, completedPomodoros);
+      rankedUp = awardFocusXp(50, "完成專注時段");
+    } else {
+      launchConfettiFireworks(false);
     }
 
-    playCompletionChime();
+    playCompletionChime(rankedUp);
   }
 
   startPauseBtn.addEventListener("click", () => {
@@ -326,27 +516,35 @@
     soundStopBtn.disabled = false;
   }
 
-  function playCompletionChime() {
+  function playCompletionChime(isRankUp = false) {
     ensureAudioContext();
-    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 - E5 - G5 - C6
+    const notes = isRankUp
+      ? [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98] // Extra triumphant rank-up arpeggio
+      : [523.25, 659.25, 783.99, 1046.5]; // C5 - E5 - G5 - C6
     const now = audioCtx.currentTime;
 
     notes.forEach((freq, idx) => {
       const osc = audioCtx.createOscillator();
       const noteGain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+      osc.type = isRankUp && idx >= 4 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
 
-      noteGain.gain.setValueAtTime(0.001, now + idx * 0.14);
-      noteGain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.14 + 0.03);
-      noteGain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.55);
+      noteGain.gain.setValueAtTime(0.001, now + idx * 0.12);
+      noteGain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.12 + 0.03);
+      noteGain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.55);
 
       osc.connect(noteGain);
       noteGain.connect(audioCtx.destination);
-      osc.start(now + idx * 0.14);
-      osc.stop(now + idx * 0.14 + 0.58);
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 0.58);
     });
   }
+
+  celebrateTestBtn.addEventListener("click", () => {
+    launchConfettiFireworks(true);
+    playCompletionChime(true);
+    renderXpHud("🎉 煙火測試啟動！把任務移至「已完成」或完成番茄鐘都會自動慶祝！", true);
+  });
 
   soundButtons.forEach((btn) => {
     btn.addEventListener("click", () => startAmbientSound(btn.dataset.sound));
@@ -360,7 +558,7 @@
   });
 
   soundStopBtn.addEventListener("click", stopAmbientSound);
-  testChimeBtn.addEventListener("click", playCompletionChime);
+  testChimeBtn.addEventListener("click", () => playCompletionChime(false));
 
   // ---------- Kanban Task Board ----------
   const addTaskForm = document.getElementById("add-task-form");
@@ -407,7 +605,15 @@
   function moveTask(taskId, targetStatus) {
     const task = tasks.find((t) => t.id === taskId);
     if (!task || !columns.includes(targetStatus)) return;
+    const previousStatus = task.status;
     task.status = targetStatus;
+
+    if (targetStatus === "done" && previousStatus !== "done" && !task.rewarded) {
+      task.rewarded = true;
+      const rankedUp = awardFocusXp(50, `完成「${task.title}」`);
+      playCompletionChime(rankedUp);
+    }
+
     saveTasks();
     renderBoard();
   }
@@ -556,6 +762,7 @@
       title,
       tag: newTaskTag.value,
       status: "todo",
+      rewarded: false,
     };
     tasks.unshift(newTask);
     newTaskInput.value = "";
@@ -567,8 +774,11 @@
     tasks = structuredClone(DEFAULT_TASKS);
     activeTaskId = tasks[0].id;
     completedPomodoros = 0;
+    focusXp = DEFAULT_XP;
     pomodoroCountEl.textContent = "0";
     writeStorage(STORAGE_KEYS.pomodoros, 0);
+    writeStorage(STORAGE_KEYS.xp, DEFAULT_XP);
+    renderXpHud();
     saveTasks();
     renderBoard();
   });
